@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Analytics Pro | Business Intelligence for YouTube</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2E5BFF;
+            --primary-dark: #1E4BD2;
+            --secondary: #00D4AA;
+            --dark: #2E384D;
+            --dark-gray: #6B7A99;
+            --light-gray: #F4F7FC;
+            --white: #FFFFFF;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--light-gray) 0%, #E8EEFF 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            color: var(--secondary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark-gray);
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+            background: var(--light-gray);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--dark-gray);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .analytics-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid #E8EEFF;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--light-gray);
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+        }
+
+        .analyze-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .analyze-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .analyze-btn:disabled {
+            background: var(--dark-gray);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--dark-gray);
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #E8EEFF;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--white), var(--light-gray));
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card.channel {
+            border-left-color: var(--primary);
+        }
+
+        .stat-card.video {
+            border-left-color: var(--secondary);
+        }
+
+        .stat-card.engagement {
+            border-left-color: #FF6B6B;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--light-gray);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .stat-card.channel .stat-icon { background: #E8EEFF; color: var(--primary); }
+        .stat-card.video .stat-icon { background: #E0FFF8; color: var(--secondary); }
+        .stat-card.engagement .stat-icon { background: #FFEEEE; color: #FF6B6B; }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--dark-gray);
+            font-weight: 500;
+        }
+
+        .channel-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--light-gray), var(--white));
+            border-radius: var(--radius);
+        }
+
+        .channel-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .channel-info h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .channel-description {
+            color: var(--dark-gray);
+            margin-top: 1rem;
+        }
+
+        .video-details {
+            background: var(--light-gray);
+            border-radius: var(--radius);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            max-width: 400px;
+            border-radius: var(--radius);
+            margin: 1rem 0;
+            box-shadow: var(--shadow);
+        }
+
+        .error-message {
+            background: #FFEEEE;
+            color: #FF6B6B;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            text-align: center;
+            margin: 2rem 0;
+            border-left: 4px solid #FF6B6B;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .feature-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .footer {
+            background: var(--dark);
+            color: var(--white);
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .channel-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fab fa-youtube"></i>
+                <span>YT Analytics Pro</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#"><i class="fas fa-chart-bar"></i> Analytics</a></li>
+                <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#"><i class="fas fa-envelope"></i> Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1>YouTube Channel Intelligence</h1>
+            <p>Advanced analytics and insights for content creators and marketers. Get detailed performance metrics for any YouTube channel.</p>
+        </div>
+
+        <!-- Analytics Card -->
+        <div class="analytics-card">
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem;">Channel Analysis</h2>
+            
+            <div class="input-group">
+                <input type="text" class="url-input" id="channelUrl" 
+                       placeholder="https://www.youtube.com/@channelname" />
+                <button class="analyze-btn" onclick="getChannelStats()" id="analyzeBtn">
+                    <i class="fas fa-chart-line"></i> Analyze Channel
+                </button>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading" id="loading" style="display: none;">
+                <div class="loading-spinner"></div>
+                <p>Fetching channel data and performance metrics...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="error" style="display: none;"></div>
+
+            <!-- Results Section -->
+            <div id="results" style="display: none;">
+                <!-- Channel Header -->
+                <div class="channel-header" id="channelHeader">
+                    <!-- Channel info will be populated here -->
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card channel">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-value" id="subscribers">-</div>
+                        <div class="stat-label">Subscribers</div>
+                    </div>
+
+                    <div class="stat-card video">
+                        <div class="stat-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="stat-value" id="totalVideos">-</div>
+                        <div class="stat-label">Total Videos</div>
+                    </div>
+
+                    <div class="stat-card engagement">
+                        <div class="stat-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="stat-value" id="totalViews">-</div>
+                        <div class="stat-label">Total Views</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <div class="stat-value" id="engagementRate">-</div>
+                        <div class="stat-label">Engagement Rate</div>
+                    </div>
+                </div>
+
+                <!-- Latest Video Section -->
+                <div class="video-details">
+                    <h3 style="margin-bottom: 1.5rem; color: var(--dark);">
+                        <i class="fas fa-video"></i> Latest Video Performance
+                    </h3>
+                    <div id="videoInfo">
+                        <!-- Video info will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3>Real-time Analytics</h3>
+                <p>Get up-to-date metrics and performance data for any YouTube channel instantly.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3>Advanced Insights</h3>
+                <p>Deep dive into engagement rates, audience growth, and content performance.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Secure & Private</h3>
+                <p>Your data and queries are protected with enterprise-grade security.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="container">
+            <div class="logo" style="justify-content: center; color: var(--white); margin-bottom: 1rem;">
+                <i class="fab fa-youtube"></i>
+                <span>YT Analytics Pro</span>
+            </div>
+            <p>Enterprise YouTube Analytics Platform</p>
+            <p style="margin-top: 2rem; color: #B0B7C3;">&copy; 2024 YT Analytics Pro. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        const YOUTUBE_API_KEY = 'AIzaSyA1Vjgt-iYV16ZcPyL0m3rtiFu3bBsYXDI';
+
+        function extractChannelId(url) {
+            if (url.includes('youtube.com/@')) {
+                return url.split('youtube.com/@')[1].split('/')[0].split('?')[0];
+            }
+            if (url.includes('youtube.com/channel/')) {
+                return url.split('youtube.com/channel/')[1].split('/')[0].split('?')[0];
+            }
+            if (url.includes('youtube.com/c/')) {
+                return url.split('youtube.com/c/')[1].split('/')[0].split('?')[0];
+            }
+            if (url.includes('youtube.com/user/')) {
+                return url.split('youtube.com/user/')[1].split('/')[0].split('?')[0];
+            }
+            return null;
+        }
+
+        function formatNumber(num) {
+            if (!num) return '0';
+            return parseInt(num).toLocaleString('pt-BR');
+        }
+
+        function formatCompactNumber(num) {
+            if (!num) return '0';
+            const number = parseInt(num);
+            if (number >= 1000000) {
+                return (number / 1000000).toFixed(1) + 'M';
+            }
+            if (number >= 1000) {
+                return (number / 1000).toFixed(1) + 'K';
+            }
+            return number.toString();
+        }
+
+        function calculateEngagementRate(views, likes, comments) {
+            if (!views || views === 0) return '0%';
+            const engagement = (parseInt(likes || 0) + parseInt(comments || 0)) / parseInt(views) * 100;
+            return engagement.toFixed(1) + '%';
+        }
+
+        async function getChannelStats() {
+            const channelUrl = document.getElementById('channelUrl').value;
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const results = document.getElementById('results');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            // Reset UI
+            error.style.display = 'none';
+            results.style.display = 'none';
+            loading.style.display = 'block';
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+
+            try {
+                if (!channelUrl) {
+                    throw new Error('Please enter a YouTube channel URL');
+                }
+
+                if (!channelUrl.includes('youtube.com/')) {
+                    throw new Error('Please enter a valid YouTube URL');
+                }
+
+                const channelIdentifier = extractChannelId(channelUrl);
+                if (!channelIdentifier) {
+                    throw new Error('Could not identify channel from URL');
+                }
+
+                // Fetch channel data
+                let channelResponse;
+                if (channelIdentifier.startsWith('UC')) {
+                    channelResponse = await fetch(
+                        `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,brandingSettings&id=${channelIdentifier}&key=${YOUTUBE_API_KEY}`
+                    );
+                } else {
+                    channelResponse = await fetch(
+                        `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,brandingSettings&forHandle=${channelIdentifier}&key=${YOUTUBE_API_KEY}`
+                    );
+                }
+
+                const channelData = await channelResponse.json();
+                
+                if (!channelData.items || channelData.items.length === 0) {
+                    throw new Error('Channel not found. Please check the URL.');
+                }
+
+                const channel = channelData.items[0];
+                const channelId = channel.id;
+
+                // Fetch latest videos
+                const videosResponse = await fetch(
+                    `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${channelId}&maxResults=5&order=date&type=video&key=${YOUTUBE_API_KEY}`
+                );
+
+                const videosData = await videosResponse.json();
+                
+                if (!videosData.items || videosData.items.length === 0) {
+                    throw new Error('No videos found for this channel');
+                }
+
+                const latestVideo = videosData.items[0];
+                const videoId = latestVideo.id.videoId;
+
+                // Fetch video statistics
+                const videoStatsResponse = await fetch(
+                    `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${videoId}&key=${YOUTUBE_API_KEY}`
+                );
+
+                const videoStatsData = await videoStatsResponse.json();
+                const videoStats = videoStatsData.items[0];
+
+                // Update UI with real data
+                displayResults(channel, videoStats, latestVideo);
+                
+            } catch (err) {
+                error.textContent = 'Error: ' + err.message;
+                error.style.display = 'block';
+                console.error('Detailed error:', err);
+            } finally {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '<i class="fas fa-chart-line"></i> Analyze Channel';
+            }
+        }
+
+        function displayResults(channel, videoStats, latestVideo) {
+            const results = document.getElementById('results');
+            const channelHeader = document.getElementById('channelHeader');
+            const videoInfo = document.getElementById('videoInfo');
+
+            // Update channel header
+            channelHeader.innerHTML = `
+                <img src="${channel.snippet.thumbnails.high?.url || channel.snippet.thumbnails.medium?.url || channel.snippet.thumbnails.default.url}" 
+                     alt="${channel.snippet.title}" class="channel-avatar">
+                <div class="channel-info">
+                    <h2>${channel.snippet.title}</h2>
+                    <p><strong>Published:</strong> ${new Date(channel.snippet.publishedAt).getFullYear()}</p>
+                    <p class="channel-description">${channel.snippet.description.substring(0, 200)}...</p>
+                </div>
+            `;
+
+            // Update statistics
+            document.getElementById('subscribers').textContent = formatCompactNumber(channel.statistics.subscriberCount);
+            document.getElementById('totalVideos').textContent = formatNumber(channel.statistics.videoCount);
+            document.getElementById('totalViews').textContent = formatCompactNumber(channel.statistics.viewCount);
+            document.getElementById('engagementRate').textContent = calculateEngagementRate(
+                videoStats.statistics.viewCount,
+                videoStats.statistics.likeCount,
+                videoStats.statistics.commentCount
+            );
+
+            // Update video info
+            videoInfo.innerHTML = `
+                <h4 style="margin-bottom: 1rem;">${videoStats.snippet.title}</h4>
+                <img src="${videoStats.snippet.thumbnails.medium?.url || videoStats.snippet.thumbnails.default.url}" 
+                     alt="Video thumbnail" class="video-thumbnail">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                    <div>
+                        <strong>Views:</strong><br>
+                        <span style="font-size: 1.2rem; font-weight: bold; color: var(--primary);">
+                            ${formatNumber(videoStats.statistics.viewCount)}
+                        </span>
+                    </div>
+                    <div>
+                        <strong>Likes:</strong><br>
+                        <span style="font-size: 1.2rem; font-weight: bold; color: var(--secondary);">
+                            ${formatNumber(videoStats.statistics.likeCount || 0)}
+                        </span>
+                    </div>
+                    <div>
+                        <strong>Comments:</strong><br>
+                        <span style="font-size: 1.2rem; font-weight: bold; color: #FF6B6B;">
+                            ${formatNumber(videoStats.statistics.commentCount || 0)}
+                        </span>
+                    </div>
+                </div>
+                <a href="https://www.youtube.com/watch?v=${latestVideo.id.videoId}" 
+                   target="_blank" 
+                   style="display: inline-block; margin-top: 1rem; padding: 0.75rem 1.5rem; background: var(--primary); color: white; text-decoration: none; border-radius: var(--radius);">
+                    <i class="fab fa-youtube"></i> Watch on YouTube
+                </a>
+            `;
+
+            results.style.display = 'block';
+        }
+
+        // Enter key support
+        document.getElementById('channelUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                getChannelStats();
+            }
+        });
+    </script>
+</body>
+</html>
